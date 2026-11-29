@@ -13,7 +13,7 @@
 
 Build your first **Rust WebAssembly (WASM) application for [Xila](https://github.com/Xila-Project/Core)**. This lightweight starter follows the same `wasm32-wasip1` target and guest-crate setup used by Xila's built-in applications, without relying on an unpublished SDK package.
 
-Use this repository as a GitHub template, clone it, customize the Rust app, and build a `.wasm` guest for the Xila runtime.
+Use this repository as a GitHub template to build a WebAssembly application package for Xila.
 
 ## Requirements
 
@@ -26,16 +26,47 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.97.0 and install the
 ## Create your application
 
 1. Select **Use this template** on GitHub, or clone this repository directly.
-2. Rename `xila-wasm-app` in `Cargo.toml` to your application’s crate name.
+2. Set your package identifier and version in `[package.metadata.xila]` in
+   `Cargo.toml`. If you rename the Cargo package, update `artifact`, `entrypoint`
+   and the guest path in `shortcut.json`.
 3. Update the package description and the greeting in `src/main.rs`.
 
 The Xila guest dependency uses the Git repository directly because Xila is not yet published on crates.io. Cargo records the resolved Git revision in `Cargo.lock`; run `cargo update -p wasm` when you want to refresh it.
 
-## Build
+## Build and install a package
+
+Install the package builder on your host.
 
 ```sh
-cargo build --release --target wasm32-wasip1
+cargo install --locked --git https://github.com/xila-project/package_manager xila-package-builder
 ```
+
+From the project directory, build an unsigned package for local development.
+
+```sh
+xila-package build .
+```
+
+The result is `target/example.xila.wasm-app-0.1.0.xpk`. Copy it to Xila and
+run the following command in Xila's shell.
+
+```sh
+package install /temporary/example.xila.wasm-app-0.1.0.xpk --allow-untrusted
+```
+
+To build a signed package, generate a key pair once outside the project.
+Build with the private seed and choose a different output path.
+
+```sh
+xila-package key generate ../private.seed ../developer.pub
+xila-package build . --signing-key ../private.seed --output target/signed.xpk
+```
+
+Copy the package and public key to Xila. Keep the private seed on the host.
+Install with `package install /temporary/signed.xpk --public-key /temporary/developer.pub`.
+Open the application drawer and select **Xila Wasm App**.
+
+## WebAssembly build settings
 
 The build script, `build.rs`, links the guest with 1-byte linear memory pages
 and a 32 KiB stack, the settings of Xila's built-in applications. The initial
@@ -51,18 +82,8 @@ Xila runtime that does not support it, change `--page-size=1` to
 guest, pass `--enable-custom-page-sizes`. Any guest code that calls
 `memory.size` or `memory.grow` uses the linked page size as its unit.
 
-The WebAssembly binary is created at:
-
-```text
-target/wasm32-wasip1/release/xila-wasm-app.wasm
-```
-
-Copy the `.wasm` file into a running Xila system at `/applications/executables/xila-wasm-app`, then use Xila's shell to install and run it:
-
-```sh
-wasm --install /applications/executables/xila-wasm-app
-wasm /applications/executables/xila-wasm-app
-```
+Cargo writes the intermediate binary to
+`target/wasm32-wasip1/release/xila-wasm-app.wasm`.
 
 To check the WebAssembly app without producing an optimized binary, run:
 
