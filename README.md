@@ -31,7 +31,7 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.97.0 and install the
    and the guest path in `shortcut.json`.
 3. Update the package description and the greeting in `src/main.rs`.
 
-The Xila guest dependency uses the Git repository directly because Xila is not yet published on crates.io. Cargo records the resolved Git revision in `Cargo.lock`; run `cargo update -p wasm` when you want to refresh it.
+This template uses the Core revision recorded in `Cargo.lock`. The current guest SDK is the `xila-wasm` Cargo package in [Xila Applications](https://github.com/xila-project/applications). After migrating to that SDK, run `cargo update -p xila-wasm` to refresh its locked revision. [Issue #11](https://github.com/xila-project/wasm_application_template/issues/11) tracks the template migration.
 
 ## Build and install a package
 
