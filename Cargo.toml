@@ -6,6 +6,19 @@ rust-version = "1.97"
 description = "A starter Rust WebAssembly application for Xila."
 license = "MIT"
 
+[package.metadata.xila]
+name = "example.xila.wasm-app"
+version = "0.1.0"
+target = "wasm32-wasip1"
+xila_version = "0.1"
+artifact = "target/{target}/release/xila-wasm-app.wasm"
+
+[package.metadata.xila.application]
+entrypoint = "executables/xila-wasm-app.wasm"
+display_name = "Xila Wasm App"
+icon = ""
+show_in_launcher = true
+
 [profile.release]
 lto = true
 opt-level = "s"

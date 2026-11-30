@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/xila-project/applications/main/schemas/shell-shortcut.schema.json",
+  "name": "Xila Wasm App",
+  "command": "/applications/executables/wasm",
+  "arguments": ["@bundle/executables/xila-wasm-app.wasm"],
+  "terminal": true,
+  "icon_string": "W",
+  "icon_color": [64, 92, 160]
+}
