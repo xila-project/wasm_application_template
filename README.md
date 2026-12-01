@@ -80,6 +80,18 @@ memory, so an overflow stops the application with an out-of-bounds memory
 access trap; raise `-zstack-size` in `build.rs` if your application recurses
 deeply or keeps large buffers on the stack.
 
+The linker also passes `--max-memory=65536` in `build.rs`, so every board gives
+the same guest the same 64 KiB maximum for its linear memory (one 1-byte page
+each). The starter guest measures 40,192 bytes of initial memory, which leaves
+about 24 KiB of headroom. Raise the value in `build.rs` when your application
+needs more memory; a guest whose initial memory exceeds its declared maximum
+does not start. Inspect the memory section of the built module to check the
+limits:
+
+```sh
+wasm-tools print target/wasm32-wasip1/release/xila-wasm-app.wasm | grep memory
+```
+
 1-byte pages use the WebAssembly custom page sizes proposal. If you target a
 Xila runtime that does not support it, change `--page-size=1` to
 `--page-size=65536` in `build.rs`. If you run Binaryen's `wasm-opt` on the
