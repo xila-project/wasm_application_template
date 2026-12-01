@@ -30,6 +30,10 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.97.0 and install the
    `Cargo.toml`. If you rename the Cargo package, update `artifact`, `entrypoint`
    and the guest path in `shortcut.json`.
 3. Update the package description and the greeting in `src/main.rs`.
+4. Replace the Xila branding: the header images in `.github/brand/` referenced
+   by the `<picture>` block at the top of this README, the footer between
+   `<!-- xila:footer:start -->` and `<!-- xila:footer:end -->`, and the
+   copyright holder in `LICENSE`.
 
 This template uses the Core revision recorded in `Cargo.lock`. The current guest SDK is the `xila-wasm` Cargo package in [Xila Applications](https://github.com/xila-project/applications). After migrating to that SDK, run `cargo update -p xila-wasm` to refresh its locked revision. [Issue #11](https://github.com/xila-project/wasm_application_template/issues/11) tracks the template migration.
 
