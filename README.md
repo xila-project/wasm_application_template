@@ -20,7 +20,7 @@ Use this repository as a GitHub template to build a WebAssembly application pack
 - [Rustup](https://www.rust-lang.org/tools/install) with Cargo
 - Git access to the [Xila Core repository](https://github.com/Xila-Project/Core)
 
-Rustup reads `rust-toolchain.toml` to select Rust 1.97.0 and install the
+Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
 `wasm32-wasip1` target.
 
 ## Create your application
@@ -109,9 +109,9 @@ cargo check
 
 ## Development
 
-**Rust version.** Use Rust 1.97.0 for development and CI builds and declare 1.97
+**Rust version.** Use Rust 1.100.0 for development and CI builds and declare 1.100
 as the MSRV (`rust-version`), following the esp-rs Xtensa toolchain base. Use
-only language features and `std` or `core` APIs available in Rust 1.97. Raise
+only language features and `std` or `core` APIs available in Rust 1.100. Raise
 the version only when esp-rs publishes a new base, and update every Xila
 repository together. Rust native executables that use `build-std` use a
 separate nightly toolchain ([xila-project/core#687](https://github.com/xila-project/core/issues/687)).
