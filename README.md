@@ -11,14 +11,14 @@
 
 [![vulnerabilities](https://vulnerabilities.xila.dev/badges/fd85d38863c4fb58de5fb2bbec143ef7.svg)](https://vulnerabilities.xila.dev/public/0778c05f0afea4ec05f2b0be46f704e4)
 
-Build your first **Rust WebAssembly (WASM) application for [Xila](https://github.com/Xila-Project/Core)**. This lightweight starter follows the same `wasm32-wasip1` target and guest-crate setup used by Xila's built-in applications, without relying on an unpublished SDK package.
+Build your first **Rust WebAssembly (WASM) application for [Xila](https://github.com/xila-project/applications)**. This lightweight starter follows the same `wasm32-wasip1` target and guest-crate setup used by Xila's built-in applications, without relying on an unpublished SDK package.
 
 Use this repository as a GitHub template to build a WebAssembly application package for Xila.
 
 ## Requirements
 
 - [Rustup](https://www.rust-lang.org/tools/install) with Cargo
-- Git access to the [Xila Core repository](https://github.com/Xila-Project/Core)
+- Git access to the [Xila Applications repository](https://github.com/xila-project/applications)
 
 Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
 `wasm32-wasip1` target.
@@ -35,7 +35,7 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
    `<!-- xila:footer:start -->` and `<!-- xila:footer:end -->`, and the
    copyright holder in `LICENSE`.
 
-This template uses the Core revision recorded in `Cargo.lock`. The current guest SDK is the `xila-wasm` Cargo package in [Xila Applications](https://github.com/xila-project/applications). After migrating to that SDK, run `cargo update -p xila-wasm` to refresh its locked revision. [Issue #11](https://github.com/xila-project/wasm_application_template/issues/11) tracks the template migration.
+This template uses the Applications revision recorded in `Cargo.lock`. The guest SDK is the [`xila-wasm`](https://github.com/xila-project/applications/tree/main/executables/wasm) Cargo package in [Xila Applications](https://github.com/xila-project/applications). Run `cargo update -p xila-wasm` to refresh its locked revision.
 
 ## Build and install a package
 
@@ -82,8 +82,8 @@ deeply or keeps large buffers on the stack.
 
 The linker also passes `--max-memory=65536` in `build.rs`, so every board gives
 the same guest the same 64 KiB maximum for its linear memory (one 1-byte page
-each). The starter guest measures 40,192 bytes of initial memory, which leaves
-about 24 KiB of headroom. Raise the value in `build.rs` when your application
+each). The starter guest measures 39,952 bytes of initial memory, which leaves
+about 25 KiB of headroom. Raise the value in `build.rs` when your application
 needs more memory; a guest whose initial memory exceeds its declared maximum
 does not start. Inspect the memory section of the built module to check the
 limits:
@@ -122,8 +122,9 @@ Repository maintainers can enable the template button in GitHub: open **Settings
 
 ## Learn more
 
-- [Xila Core](https://github.com/Xila-Project/Core)
-- [Xila built-in WASM applications](https://github.com/Xila-Project/Core/tree/main/executables)
+- [Xila Applications](https://github.com/xila-project/applications)
+- [`xila-wasm` guest SDK](https://github.com/xila-project/applications/tree/main/executables/wasm)
+- [Xila built-in WASM applications](https://github.com/xila-project/applications/tree/main/executables)
 - [Rust WebAssembly documentation](https://rustwasm.github.io/docs/book/)
 
 ## License

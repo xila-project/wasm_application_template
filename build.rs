@@ -16,7 +16,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bins=-zstack-size=32768");
         // Declare the maximum linear memory in bytes (one 1-byte page each), so
         // every board gives the same guest the same limit. The starter guest
-        // measures 40,192 bytes of initial memory; 65536 leaves about 24 KiB of
+        // measures 39,952 bytes of initial memory; 65536 leaves about 25 KiB of
         // headroom. Raise this value when your application needs more memory.
         println!("cargo:rustc-link-arg-bins=--max-memory=65536");
     }
