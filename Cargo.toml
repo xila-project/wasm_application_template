@@ -19,6 +19,10 @@ display_name = "Xila Wasm App"
 icon = ""
 show_in_launcher = true
 
+# Fail every build on a dependency that no target uses (xila-project/workspace#60).
+[lints.cargo]
+unused_dependencies = "deny"
+
 [profile.release]
 lto = true
 opt-level = "s"
