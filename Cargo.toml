@@ -25,7 +25,7 @@ opt-level = "s"
 strip = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wasm = { git = "https://github.com/Xila-Project/Core", package = "wasm", default-features = false, features = [
+xila-wasm = { git = "https://github.com/xila-project/applications", branch = "main", default-features = false, features = [
   "guest",
   "memory_32",
 ] }
