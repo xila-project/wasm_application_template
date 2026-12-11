@@ -9,6 +9,9 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  CARGO_BUILD_WARNINGS: deny
+
 jobs:
   build:
     name: "Build / Wasm application"
