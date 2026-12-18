@@ -12,12 +12,8 @@ version = "0.1.0"
 target = "wasm32-wasip1"
 xila_version = "0.1"
 artifact = "target/{target}/release/xila-wasm-app.wasm"
-
-[package.metadata.xila.application]
-entrypoint = "executables/xila-wasm-app.wasm"
-display_name = "Xila Wasm App"
-icon = ""
-show_in_launcher = true
+# The builder puts only these launcher shortcuts into the package.
+shortcuts = ["shortcuts/main.json"]
 
 # Fail every build on a dependency that no target uses (xila-project/workspace#60).
 [lints.cargo]
@@ -31,5 +27,12 @@ strip = true
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 xila-wasm = { git = "https://github.com/xila-project/applications", branch = "main", default-features = false, features = [
   "guest",
+  "graphics",
   "memory_32",
+] }
+
+# Compile-time only: the guest build of `xila-wasm` reads the LVGL headers.
+[build-dependencies]
+lvgl-rust-sys = { version = "0.4.0", default-features = false, features = [
+  "use-vendored-config",
 ] }

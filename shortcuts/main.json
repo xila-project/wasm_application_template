@@ -3,7 +3,7 @@
   "name": "Xila Wasm App",
   "command": "/applications/executables/wasm",
   "arguments": ["@bundle/executables/xila-wasm-app.wasm"],
-  "terminal": true,
+  "terminal": false,
   "icon_string": "W",
   "icon_color": [64, 92, 160]
 }
