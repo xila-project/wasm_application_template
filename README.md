@@ -15,10 +15,15 @@ Build your first **Rust WebAssembly (WASM) application for [Xila](https://github
 
 Use this repository as a GitHub template to build a WebAssembly application package for Xila.
 
+The starter opens a window with a label and a button. Each press of the button updates the label. The [first application tutorial](https://www.xila.dev/tutorials/first-application/) goes from this template to the running application on a desktop computer.
+
 ## Requirements
 
 - [Rustup](https://www.rust-lang.org/tools/install) with Cargo
+- A C compiler and `libclang`. The guest SDK reads the LVGL headers to generate the graphics functions. On Debian and Ubuntu, install `build-essential` and `libclang-dev`.
 - Git access to the [Xila Applications repository](https://github.com/xila-project/applications)
+
+The template was built on Linux. Other host systems were not tested.
 
 Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
 `wasm32-wasip1` target.
@@ -27,15 +32,17 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
 
 1. Select **Use this template** on GitHub, or clone this repository directly.
 2. Set your package identifier and version in `[package.metadata.xila]` in
-   `Cargo.toml`. If you rename the Cargo package, update `artifact`, `entrypoint`
-   and the guest path in `shortcut.json`.
-3. Update the package description and the greeting in `src/main.rs`.
+   `Cargo.toml`. If you rename the Cargo package, update `artifact` and the guest
+   path in `shortcuts/main.json`.
+3. Update the package description and the window in `src/main.rs`. The
+   application name and icon are in `src/main.rs` (the running application) and
+   in `shortcuts/main.json` (the launcher).
 4. Replace the Xila branding: the header images in `.github/brand/` referenced
    by the `<picture>` block at the top of this README, the footer between
    `<!-- xila:footer:start -->` and `<!-- xila:footer:end -->`, and the
    copyright holder in `LICENSE`.
 
-This template uses the Applications revision recorded in `Cargo.lock`. The guest SDK is the [`xila-wasm`](https://github.com/xila-project/applications/tree/main/executables/wasm) Cargo package in [Xila Applications](https://github.com/xila-project/applications). Run `cargo update -p xila-wasm` to refresh its locked revision.
+This template uses the Applications revision recorded in `Cargo.lock`. The `lvgl-rust-sys` build dependency in `Cargo.toml` only selects the LVGL configuration that the guest SDK reads; the module contains no LVGL code. The guest SDK is the [`xila-wasm`](https://github.com/xila-project/applications/tree/main/executables/wasm) Cargo package in [Xila Applications](https://github.com/xila-project/applications). Run `cargo update -p xila-wasm` to refresh its locked revision.
 
 ## Build and install a package
 
@@ -70,6 +77,59 @@ Copy the package and public key to Xila. Keep the private seed on the host.
 Install with `package install /temporary/signed.xpk --public-key /temporary/developer.pub`.
 Open the application drawer and select **Xila Wasm App**.
 
+## How the application works
+
+`src/main.rs` checks the graphics interface with `require_graphics`, creates a
+window with a label and a button, and then waits for window events.
+`wait_for_window_event` suspends the application until an event arrives, so an
+idle application uses no CPU time. The loop updates the label after a click on
+the button and returns when Xila asks the window to close.
+
+The graphics functions are `unsafe` because they take raw pointers. Pass only
+NUL-terminated strings and handles that a graphics call returned. See the
+[`xila-wasm` documentation](https://github.com/xila-project/applications/blob/main/executables/wasm/README.md)
+for the supported calls and their limits.
+
+The headless runtime (`ghcr.io/xila-project/xila-runtime`) has no display, so
+this application cannot run there.
+
+### Build a console application
+
+A console application prints text and opens no window. To make one:
+
+1. In `src/main.rs`, replace the `application` module and both `main` functions:
+
+   ```rust
+   #[cfg(target_arch = "wasm32")]
+   fn main() {
+       // Mark the guest SDK as used until the application calls into it.
+       use wasm as _;
+       println!("Hello from your Xila WebAssembly app!");
+   }
+
+   #[cfg(not(target_arch = "wasm32"))]
+   fn main() {
+       println!("Build this app for wasm32-wasip1 to run it in Xila.");
+   }
+   ```
+
+2. In `Cargo.toml`, remove the `graphics` feature of `xila-wasm` and the
+   `[build-dependencies]` table.
+3. In `build.rs`, remove `use lvgl_rust_sys as _;` and its comment.
+4. In `shortcuts/main.json`, set `terminal` to `true`.
+5. Run `cargo build --release` and commit the updated `Cargo.lock`.
+
+The console application needs no `libclang`.
+
+## Size
+
+The release module of the graphical starter is 42,787 bytes, and the console
+application is 37,479 bytes (Rust 1.100.0, 18 December 2026). The
+`release` profile in `Cargo.toml` uses `opt-level = "s"`, LTO and `strip`.
+The bundled Xila applications also rebuild the standard library with unstable
+compiler options. [Applications issue #402](https://github.com/xila-project/applications/issues/402)
+tracks whether the templates do the same.
+
 ## WebAssembly build settings
 
 The build script, `build.rs`, links the guest with 1-byte linear memory pages
@@ -82,7 +142,7 @@ deeply or keeps large buffers on the stack.
 
 The linker also passes `--max-memory=65536` in `build.rs`, so every board gives
 the same guest the same 64 KiB maximum for its linear memory (one 1-byte page
-each). The starter guest measures 39,952 bytes of initial memory, which leaves
+each). The starter guest measures 39,168 bytes of initial memory, which leaves
 about 25 KiB of headroom. Raise the value in `build.rs` when your application
 needs more memory; a guest whose initial memory exceeds its declared maximum
 does not start. Inspect the memory section of the built module to check the

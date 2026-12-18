@@ -3,6 +3,10 @@
 //! A build script applies them even when the `RUSTFLAGS` environment variable
 //! is set, which would replace `rustflags` from `.cargo/config.toml`.
 
+// `Cargo.toml` names this crate only to enable a feature of it for the guest
+// SDK. This line adds no code.
+use lvgl_rust_sys as _;
+
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
