@@ -143,7 +143,7 @@ deeply or keeps large buffers on the stack.
 The linker also passes `--max-memory=65536` in `build.rs`, so every board gives
 the same guest the same 64 KiB maximum for its linear memory (one 1-byte page
 each). The starter guest measures 39,168 bytes of initial memory, which leaves
-about 25 KiB of headroom. Raise the value in `build.rs` when your application
+about 26 KiB of headroom. Raise the value in `build.rs` when your application
 needs more memory; a guest whose initial memory exceeds its declared maximum
 does not start. Inspect the memory section of the built module to check the
 limits:
