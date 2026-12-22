@@ -44,6 +44,22 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
 
 This template uses the Applications revision recorded in `Cargo.lock`. The `lvgl-rust-sys` build dependency in `Cargo.toml` only selects the LVGL configuration that the guest SDK reads; the module contains no LVGL code. The guest SDK is the [`xila-wasm`](https://github.com/xila-project/applications/tree/main/executables/wasm) Cargo package in [Xila Applications](https://github.com/xila-project/applications). Run `cargo update -p xila-wasm` to refresh its locked revision.
 
+## Build on GitHub
+
+The `CI` workflow builds the application on GitHub. You need no Rust toolchain
+and no Linux computer.
+
+1. Select **Use this template** and create your repository.
+2. Edit `src/main.rs` on GitHub and commit the change to `main`.
+3. Open the **Actions** tab, then open the `CI` run of your commit. Wait until
+   it succeeds. A compiler warning fails the build.
+4. Under **Artifacts**, download `webassembly-application`. GitHub needs an
+   account for the download.
+5. Extract the `.zip` file. It contains `xila-wasm-app.wasm`.
+6. Open the [browser demonstration](https://www.xila.dev/demonstration/) and log
+   in. Open the Help panel, choose the file, and select
+   **Run in developer mode**. Close the Help panel to see the window.
+
 ## Build and install a package
 
 Install the package builder on your host.
