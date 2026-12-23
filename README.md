@@ -17,6 +17,13 @@ Use this repository as a GitHub template to build a WebAssembly application pack
 
 The starter opens a window with a label and a button. Each press of the button updates the label. The [first application tutorial](https://www.xila.dev/tutorials/first-application/) goes from this template to the running application on a desktop computer.
 
+The starter needs a screen. It runs in the browser demonstration, in the Linux
+runtime with a window and on a board with a screen. It does not start on a
+board without a screen, for example a generic ESP32 board. The
+[hardware page](https://www.xila.dev/hardware/) shows the boards that have a
+screen. For a board without a screen,
+[build a console application](#build-a-console-application).
+
 ## Requirements
 
 - [Rustup](https://www.rust-lang.org/tools/install) with Cargo
