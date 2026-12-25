@@ -85,7 +85,7 @@ The result is `target/example.xila.wasm-app-0.1.0.xpk`. Copy it to Xila and
 run the following command in Xila's shell.
 
 ```sh
-package install /temporary/example.xila.wasm-app-0.1.0.xpk --allow-untrusted
+sudo package install /temporary/example.xila.wasm-app-0.1.0.xpk --allow-untrusted
 ```
 
 To build a signed package, generate a key pair once outside the project.
@@ -97,7 +97,7 @@ xila-package build . --signing-key ../private.seed --output target/signed.xpk
 ```
 
 Copy the package and public key to Xila. Keep the private seed on the host.
-Install with `package install /temporary/signed.xpk --public-key /temporary/developer.pub`.
+Install with `sudo package install /temporary/signed.xpk --public-key /temporary/developer.pub`.
 Open the application drawer and select **Xila Wasm App**.
 
 ## How the application works
