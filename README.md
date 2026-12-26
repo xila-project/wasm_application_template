@@ -148,10 +148,96 @@ The console application needs no `libclang`.
 
 The release module of the graphical starter is 42,787 bytes, and the console
 application is 37,479 bytes (Rust 1.100.0, 18 December 2026). The
-`release` profile in `Cargo.toml` uses `opt-level = "s"`, LTO and `strip`.
-The bundled Xila applications also rebuild the standard library with unstable
-compiler options. [Applications issue #402](https://github.com/xila-project/applications/issues/402)
-tracks whether the templates do the same.
+`release` profile in `Cargo.toml` uses `opt-level = "s"`, link-time
+optimization and `strip`.
+
+The template keeps this plain build. As decided in
+[applications issue #402](https://github.com/xila-project/applications/issues/402),
+it does not enable the size options of the bundled Xila applications by default,
+because they require unstable compiler options and the `rust-src` component, and
+they remove panic messages.
+
+### Optional size options of the bundled guests
+
+The bundled Xila applications rebuild the standard library for size, abort on
+panic without a message, and run Binaryen's `wasm-opt` (see
+[`tools/build_applications.sh`](https://github.com/xila-project/applications/blob/main/tools/build_applications.sh)
+in `xila-project/applications`). You can run the same Cargo options on this
+template:
+
+```sh
+rustup component add --toolchain 1.100.0 rust-src
+RUSTC_BOOTSTRAP=1 \
+RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort" \
+cargo build --locked --release --target wasm32-wasip1 \
+  -Zbuild-std=std,panic_abort -Zbuild-std-features=optimize_for_size
+```
+
+This command writes `target/wasm32-wasip1/release/xila-wasm-app.wasm`. Pass
+`--target wasm32-wasip1` so `RUSTFLAGS` does not apply to host build scripts.
+The linker settings in `build.rs` still apply.
+
+The bundled build also runs `wasm-opt` on the output module (install Binaryen
+separately):
+
+```sh
+module="target/wasm32-wasip1/release/xila-wasm-app.wasm"
+wasm-opt -Oz \
+  --strip-debug \
+  --strip-dwarf \
+  --strip-producers \
+  --enable-mutable-globals \
+  --enable-sign-ext \
+  --enable-nontrapping-float-to-int \
+  --enable-multivalue \
+  --enable-bulk-memory \
+  --enable-reference-types \
+  --enable-tail-call \
+  --enable-extended-const \
+  --enable-custom-page-sizes \
+  "$module" -o "$module.optimized"
+mv -- "$module.optimized" "$module"
+```
+
+Keep the enabled proposals aligned with the Xila host runtime. If you link with
+`--page-size=1`, pass `--enable-custom-page-sizes`.
+
+**Measured savings.** These options were not measured on this template guest.
+The bundled guests were measured on 8 December 2026 with Rust 1.97.0 and
+`wasm-opt` 133
+([decision 0036](https://github.com/xila-project/applications/blob/main/documentation/decisions/0036-standard-library-for-size-and-immediate-abort.md)
+in `xila-project/applications`):
+
+- Both Cargo options together reduced the seven seeded guests from 692,644 to
+  511,722 bytes (-180,922 bytes, 26 percent). They reduced all ten measured
+  guests from 1,211,249 to 918,339 bytes (-292,910 bytes, 24 percent).
+- `-Zbuild-std=std,panic_abort -Zbuild-std-features=optimize_for_size` alone
+  kept panic messages and saved 31,880 bytes (4.6 percent) across the seven
+  seeded guests.
+- Adding `-Cpanic=immediate-abort` saved the remaining 149,042 bytes across
+  the seven seeded guests.
+
+The separate saving of `wasm-opt` was not measured in that comparison, because
+both runs used `wasm-opt` 133.
+
+**Tradeoffs.** If you enable these options, you accept these costs:
+
+- **Unstable options.** `-Zbuild-std`, `-Zbuild-std-features`,
+  `-Zunstable-options` and `-Cpanic=immediate-abort` are nightly-only options.
+  `RUSTC_BOOTSTRAP=1` lets the pinned Rust 1.100.0 toolchain accept them. A
+  Rust update can change or break these options.
+- **Extra component.** The toolchain requires `rust-src`, which
+  `rust-toolchain.toml` does not list.
+- **No panic message.** With `-Cpanic=immediate-abort`, any panic (including a
+  failed `unwrap`, `expect` or `assert!`) traps without a message or source
+  location. The runner writes `UnreachableCodeReached` to standard error and
+  exits with status 1. To restore panic messages while debugging, run
+  `cargo build --locked --release --target wasm32-wasip1`.
+- **Replaced `RUSTFLAGS`.** Setting `RUSTFLAGS` replaces flags from the
+  environment or user Cargo configuration.
+- **Standard library algorithms.** `optimize_for_size` selects smaller
+  algorithms (for example for sorting and number formatting). Its effect on
+  CPU time was not measured.
 
 ## WebAssembly build settings
 
