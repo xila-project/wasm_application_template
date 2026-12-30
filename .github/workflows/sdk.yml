@@ -1,0 +1,52 @@
+# `CI` builds with the revision in Cargo.lock, so it stays green when that
+# revision gets old. This workflow compares it with the current guest SDK.
+name: SDK
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_WARNINGS: deny
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  compare:
+    name: "Test / Current guest SDK"
+    # A repository that was made from this template updates its SDK itself.
+    if: github.repository_owner == 'xila-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: "Setup | Checkout sources"
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: "Setup | Rust toolchain"
+        run: rustup toolchain install
+      - name: "Build | Locked guest SDK"
+        run: |
+          cargo build --locked --release --target wasm32-wasip1
+          python3 .github/imports.py target/wasm32-wasip1/release/xila-wasm-app.wasm | sort >target/locked.txt
+      - name: "Build | Current guest SDK"
+        env:
+          # The SDK can need a version that is younger than the cooldown. This
+          # job commits nothing and has no secrets.
+          CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE: allow
+        run: |
+          cargo update -p xila-wasm
+          cargo build --release --target wasm32-wasip1
+          python3 .github/imports.py target/wasm32-wasip1/release/xila-wasm-app.wasm | sort >target/current.txt
+      # The host keeps the name of a function while its signature and meaning
+      # stay the same (record 0091 of Xila Applications).
+      - name: "Test | Imports of the locked guest SDK"
+        run: |
+          comm -23 target/locked.txt target/current.txt >target/removed.txt
+          if [ -s target/removed.txt ]; then
+            cat target/removed.txt
+            echo "::error::The current guest SDK does not import these functions. Run 'cargo update -p xila-wasm'."
+            exit 1
+          fi

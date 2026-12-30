@@ -51,6 +51,11 @@ Rustup reads `rust-toolchain.toml` to select Rust 1.100.0 and install the
 
 This template uses the Applications revision recorded in `Cargo.lock`. The `lvgl-rust-sys` build dependency in `Cargo.toml` only selects the LVGL configuration that the guest SDK reads; the module contains no LVGL code. The guest SDK is the [`xila-wasm`](https://github.com/xila-project/applications/tree/main/executables/wasm) Cargo package in [Xila Applications](https://github.com/xila-project/applications). Run `cargo update -p xila-wasm` to refresh its locked revision.
 
+In this repository, the `SDK` workflow runs each week. It fails when the guest
+SDK no longer updates or builds, or when the locked SDK imports a function that
+the current SDK does not import. The current Xila can then refuse the module.
+It does not run in a repository that you made from this template.
+
 ## Build on GitHub
 
 The `CI` workflow builds the application on GitHub. You need no Rust toolchain
@@ -146,8 +151,8 @@ The console application needs no `libclang`.
 
 ## Size
 
-The release module of the graphical starter is 42,787 bytes, and the console
-application is 37,479 bytes (Rust 1.100.0, 18 December 2026). The
+The release module of the graphical starter is 42,772 bytes, and the console
+application is 37,479 bytes (Rust 1.100.0, 30 December 2026). The
 `release` profile in `Cargo.toml` uses `opt-level = "s"`, link-time
 optimization and `strip`.
 
